@@ -9,7 +9,9 @@ import {
   signOut as firebaseSignOut,
   updateProfile,
 } from "firebase/auth";
-// import { auth } from "@/lib/firebase";
+
+// ✅ FIX: IMPORT AUTH
+import { auth } from "@/lib/firebase";
 
 export interface AppUser {
   id: string;
@@ -26,7 +28,12 @@ interface AuthContextType {
   user: AppUser | null;
   loading: boolean;
   signIn: (email: string, password: string) => Promise<void>;
-  signUp: (email: string, password: string, name: string, role: string) => Promise<void>;
+  signUp: (
+    email: string,
+    password: string,
+    name: string,
+    role: string
+  ) => Promise<void>;
   signOut: () => Promise<void>;
   refreshUser: () => Promise<void>;
 }
@@ -53,20 +60,24 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   };
 
   useEffect(() => {
+    // ✅ FIX: auth is now available
     const unsubscribe = onAuthStateChanged(auth, async (fbUser) => {
       setFirebaseUser(fbUser);
+
       if (fbUser) {
-        // Set auth cookie for middleware route protection
         const token = await fbUser.getIdToken();
+
         document.cookie = `firebase-auth-token=${token}; path=/; max-age=3600; SameSite=Lax`;
+
         await fetchUser(fbUser.uid);
       } else {
-        // Remove auth cookie
         document.cookie = "firebase-auth-token=; path=/; max-age=0";
         setUser(null);
       }
+
       setLoading(false);
     });
+
     return () => unsubscribe();
   }, []);
 
@@ -75,11 +86,16 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     await fetchUser(cred.user.uid);
   };
 
-  const signUp = async (email: string, password: string, name: string, role: string) => {
+  const signUp = async (
+    email: string,
+    password: string,
+    name: string,
+    role: string
+  ) => {
     const cred = await createUserWithEmailAndPassword(auth, email, password);
+
     await updateProfile(cred.user, { displayName: name });
-    
-    // Create user in database
+
     await fetch("/api/auth/register", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
@@ -90,7 +106,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         role,
       }),
     });
-    
+
     await fetchUser(cred.user.uid);
   };
 
@@ -108,7 +124,15 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
   return (
     <AuthContext.Provider
-      value={{ firebaseUser, user, loading, signIn, signUp, signOut, refreshUser }}
+      value={{
+        firebaseUser,
+        user,
+        loading,
+        signIn,
+        signUp,
+        signOut,
+        refreshUser,
+      }}
     >
       {children}
     </AuthContext.Provider>
