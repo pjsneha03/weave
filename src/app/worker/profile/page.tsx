@@ -36,6 +36,12 @@ export default function WorkerProfilePage() {
       return;
     }
 
+    // ✅ SAFE CHECK (IMPORTANT FIX)
+    if (!auth) {
+      toast.error("Auth not initialized");
+      return;
+    }
+
     const firebaseUser = auth.currentUser;
 
     if (!firebaseUser || !firebaseUser.email) {
@@ -73,27 +79,36 @@ export default function WorkerProfilePage() {
   };
 
   return (
-    <div className="p-6">
-      <h1 className="text-xl font-bold">Profile</h1>
-      <form onSubmit={handleChangePassword} className="space-y-3 mt-4">
+    <div className="p-6 max-w-md mx-auto">
+      <h1 className="text-xl font-bold mb-4">Profile</h1>
+
+      <form onSubmit={handleChangePassword} className="space-y-3">
         <input
           type="password"
           placeholder="Current Password"
           value={passwordForm.currentPassword}
           onChange={(e) =>
-            setPasswordForm({ ...passwordForm, currentPassword: e.target.value })
+            setPasswordForm({
+              ...passwordForm,
+              currentPassword: e.target.value,
+            })
           }
-          className="border p-2 w-full"
+          className="border p-2 w-full rounded"
         />
+
         <input
           type="password"
           placeholder="New Password"
           value={passwordForm.newPassword}
           onChange={(e) =>
-            setPasswordForm({ ...passwordForm, newPassword: e.target.value })
+            setPasswordForm({
+              ...passwordForm,
+              newPassword: e.target.value,
+            })
           }
-          className="border p-2 w-full"
+          className="border p-2 w-full rounded"
         />
+
         <input
           type="password"
           placeholder="Confirm Password"
@@ -104,9 +119,14 @@ export default function WorkerProfilePage() {
               confirmPassword: e.target.value,
             })
           }
-          className="border p-2 w-full"
+          className="border p-2 w-full rounded"
         />
-        <button className="bg-black text-white px-4 py-2">
+
+        <button
+          type="submit"
+          className="bg-black text-white px-4 py-2 rounded w-full"
+          disabled={savingPassword}
+        >
           {savingPassword ? "Updating..." : "Change Password"}
         </button>
       </form>
